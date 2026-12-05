@@ -663,6 +663,7 @@ def q_rich(d, text, cx, cy, max_w, size, lh=1.58, para_gap=0.9, bold_all=False):
     """Текст по центру; **...** — жирним; порожній рядок — новий абзац."""
     fr, fb = _qf("URWGothic-Book.otf", size), _qf("URWGothic-Demi.otf", size)
     sp = d.textlength(" ", font=fr)
+    text = text.replace(" —", "\u00a0—")  # тире не переносимо на новий рядок
 
     def ww(word):
         return sum(d.textlength(t, font=fb if b else fr) for t, b in word)
