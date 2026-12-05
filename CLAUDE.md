@@ -97,3 +97,8 @@ YouTube через Buffer: МАКСИМУМ 3 пости на день на ка
   (19:00 04.12 — «Цифрове воскресіння» 05 в IG/TT/YT.) IG ще НЕ було: 06, 09, 10, 11, 12, 14.
 - 2026-12-04 10:00 Київ → карусель 2026-12-04-sumniv-i-zrostannia (рефлексивне функціонування і зростання після втрати; Whittaker et al., 2026 + Giunta 2024, Záhorcová 2020; фото 165; рендер 7b65e5a) → 6b125912a18c5738a01d69e0. ТЕСТ нового кодового слова «ВЕБІНАР» (бот веде одразу на вебінар https://youtube.com/live/RCXPrZolUG4, без запису ефіру). Далі ще треба рекламна карусель для цього вебінару.
 - 2026-12-06 (неділя) 10:00 Київ → Питання тижня 2026-12-06-pytannia-malenki-radoshchi (рендер 65beefe) → IG 6b13cd16791eaf0af267fb5d, TT 6b13cd17553e4aa09c029c1d
+- Питання тижня (рендер c56bcdd), неділя 10:00 Київ, IG / TT:
+  13.12 opory 6b13ce54553e4aa09c03162e / 6b13ce557dfe7571aa42f691; 20.12 liubov-resurs 6b13ce55eaa13026b65494dd / 6b13ce56eaa13026b654951f;
+  27.12 vdiachnist-sobi 6b13ce567dfe7571aa42f710 / 6b13ce57a9e9f3efc0187a05; 03.01 novi-mrii 6b13ce58440ea31429774fc1 / 6b13ce58a9e9f3efc0187a4e;
+  10.01 nova-tradytsiia 6b13ce8ba9e9f3efc0188bf3 / 6b13ce8b440ea31429775dbe; 17.01 tradytsii-dytynstva 6b13ce8c440ea31429775e0e / 6b13ce8d553e4aa09c0324c9;
+  24.01 shcho-zihrivaie 6b13ce8d440ea31429775e4e / 6b13ce8ea9e9f3efc0188cb3
