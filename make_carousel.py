@@ -16,6 +16,11 @@
   quote    – {"text": "...", "author": "..."}
   final    – стікер «Зберігайте…», висновок в овалі, кодове слово, джерело
              {"sticker": "...", "text": "...", "keyword": "ПРИВ'ЯЗАНІСТЬ", "cta": "...", "source": "..."}
+«Питання тижня» (шаблон Лариси, 5 слайдів; обличчя/фото обкладинки НЕ змінювати):
+  q_cover {"subtitle"} – assets/pytannia/cover_base.png, змінюється лише підзаголовок
+  q_text  {"text"}  – текст по центру, **жирне**, порожній рядок = абзац
+  q_list  {"heading": "Для роздумів", "items": [...]}
+  q_final {"text"}  – як q_text, без іконки свайпу
 Шляхи до фото — від кореня репозиторію (CAROUSEL_BASE).
 """
 import json, math, os, sys
@@ -646,7 +651,124 @@ def s_f_text(s, base, i, n):
     return img
 
 
-RENDER = {"f_cover": s_f_cover, "f_text": s_f_text, "m_cover": s_m_cover, "m_point": s_m_point, "m_final": s_m_final, "still": s_still, "cover": s_cover, "hook": s_hook, "content": s_content, "text": s_text,
+# ─────────── «Питання тижня» (шаблон Лариси; фото обкладинки НЕ змінювати) ───────────
+Q = {"bg": (243, 236, 231), "ink": (0, 0, 0), "handle": (107, 77, 62)}
+
+
+def _qf(name, size):
+    return ImageFont.truetype(str(BASE / "assets" / "fonts" / name), size)
+
+
+def q_rich(d, text, cx, cy, max_w, size, lh=1.58, para_gap=0.9, bold_all=False):
+    """Текст по центру; **...** — жирним; порожній рядок — новий абзац."""
+    fr, fb = _qf("URWGothic-Book.otf", size), _qf("URWGothic-Demi.otf", size)
+    sp = d.textlength(" ", font=fr)
+
+    def ww(word):
+        return sum(d.textlength(t, font=fb if b else fr) for t, b in word)
+
+    def lw(line):
+        return sum(ww(w) for w in line) + sp * (len(line) - 1)
+
+    lines = []
+    for pi, para in enumerate(text.split("\n\n")):
+        if pi:
+            lines.append(None)
+        for raw in para.split("\n"):
+            words = []  # слово = [(шматок, жирний)] — щоб «**слово**?» не розривалося
+            glue = False
+            for k, chunk in enumerate(raw.split("**")):
+                b = bold_all or (k % 2 == 1)
+                if not chunk:
+                    continue
+                parts = chunk.split(" ")
+                for j, w in enumerate(parts):
+                    if w == "":
+                        glue = False
+                        continue
+                    if j == 0 and glue and words:
+                        words[-1].append((w, b))
+                    else:
+                        words.append([(w, b)])
+                    glue = True
+                glue = not chunk.endswith(" ")
+            cur = []
+            for w in words:
+                if cur and lw(cur + [w]) > max_w:
+                    lines.append(cur); cur = [w]
+                else:
+                    cur = cur + [w]
+            if cur:
+                lines.append(cur)
+    step = size * lh
+    total = sum(step if l else step * para_gap for l in lines)
+    y = cy - total / 2
+    for l in lines:
+        if not l:
+            y += step * para_gap; continue
+        x = cx - lw(l) / 2
+        for w in l:
+            for t, b in w:
+                f = fb if b else fr
+                d.text((x, y + step / 2), t, font=f, fill=Q["ink"], anchor="lm")
+                x += d.textlength(t, font=f)
+            x += sp
+        y += step
+
+
+def q_frame(swipe=True):
+    img = Image.new("RGB", (W, H), Q["bg"])
+    d = ImageDraw.Draw(img)
+    d.text((W / 2, 1243), "@larisa_rybyk", font=_qf("Roboto-Italic.ttf", 34), fill=Q["handle"], anchor="mm")
+    if swipe:
+        ic = Image.open(BASE / "assets" / "pytannia" / "swipe.png").convert("RGB")
+        img.paste(ic, (940, 1210))
+    return img, d
+
+
+def s_q_cover(s, base, i, n):
+    """Обкладинка: фото Лариси як є; змінюється лише підзаголовок."""
+    img = Image.open(base / "assets" / "pytannia" / "cover_base.png").convert("RGB")
+    d = ImageDraw.Draw(img)
+    f = _qf("URWGothic-Book.otf", s.get("size", 46))
+    lines = wrap(d, s["subtitle"], f, 330)
+    for k, ln in enumerate(lines[:4]):
+        d.text((268, 287 + k * 57), ln, font=f, fill=Q["ink"], anchor="mm")
+    return img
+
+
+def s_q_text(s, base, i, n):
+    img, d = q_frame(swipe=not s.get("last", False))
+    q_rich(d, s["text"], W / 2, s.get("cy", 640), W - 280, s.get("size", 54))
+    return img
+
+
+def s_q_list(s, base, i, n):
+    img, d = q_frame()
+    fh = _qf("URWGothic-Demi.otf", 52)
+    d.text((W / 2, 178), s.get("heading", "Для роздумів"), font=fh, fill=Q["ink"], anchor="mm")
+    size = s.get("size", 54)
+    fr = _qf("URWGothic-Book.otf", size)
+    step = size * 1.58
+    y = 304
+    for it in s["items"]:
+        lines = wrap(d, it, fr, 730)
+        d.ellipse((180, y + step / 2 - 8, 196, y + step / 2 + 8), fill=Q["ink"])
+        for k, ln in enumerate(lines):
+            cx = 600 if k else 235 + d.textlength(ln, font=fr) / 2
+            d.text((cx, y + step / 2), ln, font=fr, fill=Q["ink"], anchor="mm")
+            y += step
+        y += step * 0.9
+    return img
+
+
+def s_q_final(s, base, i, n):
+    s = dict(s, last=True)
+    return s_q_text(s, base, i, n)
+
+
+RENDER = {"q_cover": s_q_cover, "q_text": s_q_text, "q_list": s_q_list, "q_final": s_q_final,
+"f_cover": s_f_cover, "f_text": s_f_text, "m_cover": s_m_cover, "m_point": s_m_point, "m_final": s_m_final, "still": s_still, "cover": s_cover, "hook": s_hook, "content": s_content, "text": s_text,
           "list": s_list, "quote": s_quote, "final": s_final}
 
 
