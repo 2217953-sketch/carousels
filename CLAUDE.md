@@ -109,3 +109,4 @@ YouTube через Buffer: МАКСИМУМ 3 пости на день на ка
   27.12 vdiachnist-sobi 6b13ce567dfe7571aa42f710 / 6b13ce57a9e9f3efc0187a05; 03.01 novi-mrii 6b13ce58440ea31429774fc1 / 6b13ce58a9e9f3efc0187a4e;
   10.01 nova-tradytsiia 6b13ce8ba9e9f3efc0188bf3 / 6b13ce8b440ea31429775dbe; 17.01 tradytsii-dytynstva 6b13ce8c440ea31429775e0e / 6b13ce8d553e4aa09c0324c9;
   24.01 shcho-zihrivaie 6b13ce8d440ea31429775e4e / 6b13ce8ea9e9f3efc0188cb3
+- 2026-12-08 рилси (версії з 0,5 с тиші, коміт 41e89bf): IG 06 13:00 Київ 6b17c324ba8b7883dc92a7a0, IG 10 15:00 Київ 6b17c3256e225e329e0aafbf (TT/YT для 06 і 10 уже вийшли). Тепер усі рилси 01–20, 29, 30 є в IG. YouTube зайнятий по 3/день до 10.12 включно — нові рилси в YT з 11.12. Нові відео (21+) чекають доступу до папки Лариси.
