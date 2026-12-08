@@ -4,10 +4,11 @@
   "slides": [
     {
       "type": "cover",
-      "photo": "photos/lib/larysa-215.jpg",
-      "side": "top",
+      "photo": "photos/lib/larysa-20.jpg",
+      "side": "left",
       "title": "Перший запит у горі часто нереальний",
-      "subtitle": "і це не опір, а захист"
+      "subtitle": "і це не опір, а захист",
+      "focus": 0.08
     },
     {
       "type": "hook",
