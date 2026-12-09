@@ -150,6 +150,9 @@ def rich_block(d, x, y, lines, f, fi, size, fill, lh=1.3):
     inq = False
     sp = tw(d, " ", f)
     for ln in lines:
+        if not ln.strip():
+            y += size * lh * 0.6
+            continue
         cx = x
         for w in ln.split():
             if w.startswith("«"):
@@ -270,7 +273,7 @@ def s_content(s, base, i, n):
     max_w = W - 2 * M - 30
     fh, hl, hs = fit(d, s["heading"], BRAND["head"], max_w, 360, 54, 38, 700, 1.22)
     parts = [(hl, fh, hs, 1.22, BRAND["ink"])]
-    rest = 950 - len(hl) * hs * 1.22
+    rest = s.get("body_max", 950) - len(hl) * hs * 1.22
     if s.get("label"):
         fl = font(BRAND["italic"], hs, 400)
         parts.append(([s["label"]], fl, hs, 1.3, BRAND["ink"]))
