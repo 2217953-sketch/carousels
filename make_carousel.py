@@ -145,6 +145,24 @@ def block(d, x, y, lines, f, size, fill, lh=1.3, anchor="l", tracking=0):
     return y
 
 
+def rich_block(d, x, y, lines, f, fi, size, fill, lh=1.3):
+    """Як block, але слова в «лапках» — курсивом (fi)."""
+    inq = False
+    sp = tw(d, " ", f)
+    for ln in lines:
+        cx = x
+        for w in ln.split():
+            if w.startswith("«"):
+                inq = True
+            ff = fi if inq else f
+            put(d, (cx, y), w, ff, fill)
+            cx += tw(d, clean(w), ff) + sp
+            if "»" in w:
+                inq = False
+        y += size * lh
+    return y
+
+
 def waves(d, x, y, w=110, n=3, gap=22, col=None):
     col = col or BRAND["orange"]
     for k in range(n):
@@ -260,10 +278,15 @@ def s_content(s, base, i, n):
     if s.get("body"):
         fb, bl, bs = fit(d, s["body"], BRAND["body"], max_w, rest, 50, 32, 400, 1.32)
         parts.append((bl, fb, bs, 1.32, BRAND["ink"]))
+        if s.get("quote_italic"):
+            parts[-1] = (bl, fb, bs, 1.32, BRAND["ink"], font(BRAND["italic"], bs, 400))
     total = sum(len(p[0]) * p[2] * p[3] for p in parts) + 55 * (len(parts) - 1)
     y = max(260, (H - total) / 2 - 40)
-    for k, (ls, f, sz, lh, col) in enumerate(parts):
-        y = block(d, M, y, ls, f, sz, col, lh) + 55
+    for k, (ls, f, sz, lh, col, *fi) in enumerate(parts):
+        if fi:
+            y = rich_block(d, M, y, ls, f, fi[0], sz, col, lh) + 55
+        else:
+            y = block(d, M, y, ls, f, sz, col, lh) + 55
     arrow_button(d, W / 2, H - 230)
     return img
 
