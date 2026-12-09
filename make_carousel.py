@@ -298,9 +298,27 @@ def s_text(s, base, i, n):
     img = canvas()
     d = ImageDraw.Draw(img)
     decor(d)
-    f, lines, sz = fit(d, s["text"], BRAND["body"], W - 2 * M, 850, 54, 34, 500, 1.4)
-    h = len(lines) * sz * 1.4
-    block(d, W / 2, (H - h) / 2 - 60, lines, f, sz, BRAND["ink"], 1.4, "c")
+    if s.get("image"):
+        # картинка (напр. обкладинка відео) у рамці зверху, текст під нею
+        pic = Image.open(base / s["image"]).convert("RGB")
+        pw = W - 2 * M + 40
+        ph = int(pic.height * pw / pic.width)
+        pic = pic.resize((pw, ph), Image.LANCZOS)
+        mask = Image.new("L", (pw, ph), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, pw, ph], 28, fill=255)
+        px, py = (W - pw) // 2, s.get("image_y", 170)
+        sh = Image.new("RGBA", (pw + 40, ph + 40), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rounded_rectangle([20, 26, pw + 20, ph + 26], 28, fill=(80, 50, 30, 70))
+        sh = sh.filter(ImageFilter.GaussianBlur(12))
+        img.paste(sh, (px - 20, py - 20), sh)
+        img.paste(pic, (px, py), mask)
+        top = py + ph + 60
+        f, lines, sz = fit(d, s["text"], BRAND["body"], W - 2 * M, H - 300 - top, 50, 32, 500, 1.4)
+        block(d, W / 2, top, lines, f, sz, BRAND["ink"], 1.4, "c")
+    else:
+        f, lines, sz = fit(d, s["text"], BRAND["body"], W - 2 * M, 850, 54, 34, 500, 1.4)
+        h = len(lines) * sz * 1.4
+        block(d, W / 2, (H - h) / 2 - 60, lines, f, sz, BRAND["ink"], 1.4, "c")
     if i < n:
         arrow_button(d, W / 2, H - 230)
     return img
