@@ -111,6 +111,7 @@ YouTube через Buffer: МАКСИМУМ 3 пости на день на ка
   24.01 shcho-zihrivaie 6b13ce8d440ea31429775e4e / 6b13ce8ea9e9f3efc0188cb3
 - 2026-12-07 11:00 Київ (10:00 Париж; лише Instagram, на прохання Лариси) → карусель 2026-12-07-tryvozhnyi-klient («Тривожний клієнт у горі — найважчий?», для психологів, з лекції «Доросла прив'язаність у горі»; фото 209, підкладка 2-го слайду — photos/lib/larysa-141.jpg; кодове слово ПРИВ'ЯЗАНІСТЬ, вебінар 11.12 у подарунок; рендер c5181e4) → 6b166b7085735df213aafd92
 - Каруселі для психологів теж БЕЗ цифр, кореляцій, назв досліджень і авторів у слайдах і підписі; джерела — одним рядком на останньому слайді («Спиралася на дослідження: …»). Підкладку 2-го слайду міняти щоразу (не повторювати nytky/vyazannia/141).
+- 2026-12-14 10:30 Київ → карусель 2026-12-14-hrifboty (грифботи; Hollanek & Nowaczyk-Basińska 2024; слайди з полотна Claude, рендер a0bb472) → IG 6b1ed3eda50980c69c6323b9
 
 ВІДЕО ДЛЯ BUFFER (з 13.12.2026, після скарг Лариси на «битий» звук/кадр на початку в IG/TT/YT): кожен рилс перед плануванням перекодовувати так:
 `ffmpeg -i in.mp4 -filter_complex "[0:v]fps=30,tpad=start_duration=1:start_mode=clone,format=yuv420p,setsar=1[v];[0:a]aresample=48000,adelay=1000:all=1[a]" -map "[v]" -map "[a]" -c:v libx264 -preset veryfast -crf 19 -profile:v high -level 4.0 -bf 0 -g 30 -keyint_min 30 -sc_threshold 0 -c:a aac -b:a 128k -ar 48000 -ac 2 -use_editlist 0 -movflags +faststart out.mp4`
