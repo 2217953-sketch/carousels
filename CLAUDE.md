@@ -109,6 +109,7 @@ YouTube через Buffer: МАКСИМУМ 3 пости на день на ка
   27.12 vdiachnist-sobi 6b13ce567dfe7571aa42f710 / 6b13ce57a9e9f3efc0187a05; 03.01 novi-mrii 6b13ce58440ea31429774fc1 / 6b13ce58a9e9f3efc0187a4e;
   10.01 nova-tradytsiia 6b13ce8ba9e9f3efc0188bf3 / 6b13ce8b440ea31429775dbe; 17.01 tradytsii-dytynstva 6b13ce8c440ea31429775e0e / 6b13ce8d553e4aa09c0324c9;
   24.01 shcho-zihrivaie 6b13ce8d440ea31429775e4e / 6b13ce8ea9e9f3efc0188cb3
+- 2026-12-14 10:30 Київ → карусель 2026-12-14-hrifboty (грифботи; Hollanek & Nowaczyk-Basińska 2024; слайди з полотна Claude, рендер a0bb472) → IG 6b1ed3eda50980c69c6323b9
 
 ВІДЕО ДЛЯ BUFFER (з 13.12.2026, після скарг Лариси на «битий» звук/кадр на початку в IG/TT/YT): кожен рилс перед плануванням перекодовувати так:
 `ffmpeg -i in.mp4 -filter_complex "[0:v]fps=30,tpad=start_duration=1:start_mode=clone,format=yuv420p,setsar=1[v];[0:a]aresample=48000,adelay=1000:all=1[a]" -map "[v]" -map "[a]" -c:v libx264 -preset veryfast -crf 19 -profile:v high -level 4.0 -bf 0 -g 30 -keyint_min 30 -sc_threshold 0 -c:a aac -b:a 128k -ar 48000 -ac 2 -use_editlist 0 -movflags +faststart out.mp4`
