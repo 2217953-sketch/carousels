@@ -4,10 +4,11 @@
   "slides": [
     {
       "type": "cover",
-      "photo": "photos/lib/larysa-171.jpg",
+      "photo": "photos/crops/larysa-194-cover.jpg",
       "side": "top",
       "title": "Вона всіх втішала на похороні",
-      "subtitle": "а хто втішав її?"
+      "subtitle": "а хто втішав її?",
+      "subtitle_y": 1110
     },
     {
       "type": "hook",
