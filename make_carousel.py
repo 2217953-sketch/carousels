@@ -145,6 +145,27 @@ def block(d, x, y, lines, f, size, fill, lh=1.3, anchor="l", tracking=0):
     return y
 
 
+def rich_block(d, x, y, lines, f, fi, size, fill, lh=1.3):
+    """Як block, але слова в «лапках» — курсивом (fi)."""
+    inq = False
+    sp = tw(d, " ", f)
+    for ln in lines:
+        if not ln.strip():
+            y += size * lh * 0.6
+            continue
+        cx = x
+        for w in ln.split():
+            if w.startswith("«"):
+                inq = True
+            ff = fi if inq else f
+            put(d, (cx, y), w, ff, fill)
+            cx += tw(d, clean(w), ff) + sp
+            if "»" in w:
+                inq = False
+        y += size * lh
+    return y
+
+
 def waves(d, x, y, w=110, n=3, gap=22, col=None):
     col = col or BRAND["orange"]
     for k in range(n):
@@ -252,7 +273,7 @@ def s_content(s, base, i, n):
     max_w = W - 2 * M - 30
     fh, hl, hs = fit(d, s["heading"], BRAND["head"], max_w, 360, 54, 38, 700, 1.22)
     parts = [(hl, fh, hs, 1.22, BRAND["ink"])]
-    rest = 950 - len(hl) * hs * 1.22
+    rest = s.get("body_max", 950) - len(hl) * hs * 1.22
     if s.get("label"):
         fl = font(BRAND["italic"], hs, 400)
         parts.append(([s["label"]], fl, hs, 1.3, BRAND["ink"]))
@@ -260,10 +281,15 @@ def s_content(s, base, i, n):
     if s.get("body"):
         fb, bl, bs = fit(d, s["body"], BRAND["body"], max_w, rest, 50, 32, 400, 1.32)
         parts.append((bl, fb, bs, 1.32, BRAND["ink"]))
+        if s.get("quote_italic"):
+            parts[-1] = (bl, fb, bs, 1.32, BRAND["ink"], font(BRAND["italic"], bs, 400))
     total = sum(len(p[0]) * p[2] * p[3] for p in parts) + 55 * (len(parts) - 1)
     y = max(260, (H - total) / 2 - 40)
-    for k, (ls, f, sz, lh, col) in enumerate(parts):
-        y = block(d, M, y, ls, f, sz, col, lh) + 55
+    for k, (ls, f, sz, lh, col, *fi) in enumerate(parts):
+        if fi:
+            y = rich_block(d, M, y, ls, f, fi[0], sz, col, lh) + 55
+        else:
+            y = block(d, M, y, ls, f, sz, col, lh) + 55
     arrow_button(d, W / 2, H - 230)
     return img
 
@@ -272,9 +298,27 @@ def s_text(s, base, i, n):
     img = canvas()
     d = ImageDraw.Draw(img)
     decor(d)
-    f, lines, sz = fit(d, s["text"], BRAND["body"], W - 2 * M, 850, 54, 34, 500, 1.4)
-    h = len(lines) * sz * 1.4
-    block(d, W / 2, (H - h) / 2 - 60, lines, f, sz, BRAND["ink"], 1.4, "c")
+    if s.get("image"):
+        # картинка (напр. обкладинка відео) у рамці зверху, текст під нею
+        pic = Image.open(base / s["image"]).convert("RGB")
+        pw = W - 2 * M + 40
+        ph = int(pic.height * pw / pic.width)
+        pic = pic.resize((pw, ph), Image.LANCZOS)
+        mask = Image.new("L", (pw, ph), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, pw, ph], 28, fill=255)
+        px, py = (W - pw) // 2, s.get("image_y", 170)
+        sh = Image.new("RGBA", (pw + 40, ph + 40), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rounded_rectangle([20, 26, pw + 20, ph + 26], 28, fill=(80, 50, 30, 70))
+        sh = sh.filter(ImageFilter.GaussianBlur(12))
+        img.paste(sh, (px - 20, py - 20), sh)
+        img.paste(pic, (px, py), mask)
+        top = py + ph + 60
+        f, lines, sz = fit(d, s["text"], BRAND["body"], W - 2 * M, H - 300 - top, 50, 32, 500, 1.4)
+        block(d, W / 2, top, lines, f, sz, BRAND["ink"], 1.4, "c")
+    else:
+        f, lines, sz = fit(d, s["text"], BRAND["body"], W - 2 * M, 850, 54, 34, 500, 1.4)
+        h = len(lines) * sz * 1.4
+        block(d, W / 2, (H - h) / 2 - 60, lines, f, sz, BRAND["ink"], 1.4, "c")
     if i < n:
         arrow_button(d, W / 2, H - 230)
     return img
