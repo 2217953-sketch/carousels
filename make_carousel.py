@@ -233,6 +233,15 @@ def s_cover(s, base, i, n):
     put(d, (70, 70), BRAND["handle"], font(BRAND["body"], 28, 500), BRAND["ink"], tracking=2)
     waves(d, W - 190, 75)
     waves(d, 0, H - 230)
+    if s.get("badge"):
+        # плашка рубрики (напр. «Книжкова полиця») над заголовком
+        fb = font(BRAND["body"], 30, 600)
+        bt = s["badge"].upper()
+        bw = tw(d, bt, fb, 4)
+        bcx = x0 + col_w / 2
+        d.rounded_rectangle([bcx - bw / 2 - 34, ty0 - 20, bcx + bw / 2 + 34, ty0 + 44], 32, fill=BRAND["orange"])
+        put(d, (bcx, ty0 - 12), bt, fb, (255, 255, 255), 4, "c")
+        ty0 += 90
     title = s["title"].upper()
     f, lines, sz = fit(d, title, BRAND["head"], col_w, ty1 - ty0 - 40, 72 if side == "top" else 64, 38, 700, 1.22, tracking=1)
     cx = x0 + col_w / 2
