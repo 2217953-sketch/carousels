@@ -120,3 +120,6 @@ YouTube через Buffer: МАКСИМУМ 3 пости на день на ка
 `ffmpeg -i in.mp4 -filter_complex "[0:v]fps=30,tpad=start_duration=1:start_mode=clone,format=yuv420p,setsar=1[v];[0:a]aresample=48000,adelay=1000:all=1[a]" -map "[v]" -map "[a]" -c:v libx264 -preset veryfast -crf 19 -profile:v high -level 4.0 -bf 0 -g 30 -keyint_min 30 -sc_threshold 0 -c:a aac -b:a 128k -ar 48000 -ac 2 -use_editlist 0 -movflags +faststart out.mp4`
 (+1 с нерухомого кадру й тиші на старті, без B-кадрів і edit list, аудіо 128k). 13.12 так перекодовано й замінено в Buffer усі 49 запланованих відео (37 файлів, `reels/na-perevirku-fix/`, коміт 93527ea).
 - 2026-12-21 10:00 Київ → карусель 2026-12-17-try-tryvohy («Три тривоги після втрати», для психологів; за книгою Качая й Федоренка «Бесполезные мысли»; мала вийти 17.12, але не була запланована; 8-й слайд переписано без «голосу прив'язаності»; рендер 1b4ee52, гілка claude/project-thread-5ms9ut) → IG 6b2406984185d867b42c9adf
+- Новорічні каруселі (фото з Google Диска Лариси, Art-*.JPG; рендер 5b679f2, гілка claude/project-thread-5ms9ut), 10:00 Київ, лише IG:
+  24.12 2026-12-24-porozhnie-mistse 6b24403814222dcac629239d; 25.12 2026-12-25-shcho-vony-zalyshyly 6b244038acfc73b3bbd1b7bd; 28.12 2026-12-28-ne-khochu-v-novyi-rik 6b244039ae657caab690dcee
+- «Книжкова полиця» — ЛИШЕ по вівторках, раз на тиждень (Лариса, 17.12).
