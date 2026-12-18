@@ -123,3 +123,4 @@ YouTube через Buffer: МАКСИМУМ 3 пости на день на ка
 - Новорічні каруселі (фото з Google Диска Лариси, Art-*.JPG; рендер 5b679f2, гілка claude/project-thread-5ms9ut), 10:00 Київ, лише IG:
   24.12 2026-12-24-porozhnie-mistse 6b24403814222dcac629239d; 25.12 2026-12-25-shcho-vony-zalyshyly 6b244038acfc73b3bbd1b7bd; 28.12 2026-12-28-ne-khochu-v-novyi-rik 6b244039ae657caab690dcee
 - «Книжкова полиця» — ЛИШЕ по вівторках, раз на тиждень (Лариса, 17.12).
+- 2026-12-23 10:00 Київ → карусель 2026-12-16-medytatsiia-dykhannia (МЕДИТАЦІЯ → ManyChat, Лариса налаштувала 18.12; рендер 0edc4fa, гілка claude/project-thread-37szyk) → IG 6b24fc42e8205990b17bef72
