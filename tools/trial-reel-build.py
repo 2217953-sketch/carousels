@@ -43,6 +43,7 @@ def ts(x):
     x=max(0,x);h=int(x//3600);m=int(x%3600//60);s=x%60
     return f"{h}:{m:02d}:{s:05.2f}"
 esc=lambda s:s.replace('{','(').replace('}',')')
+CAPY=1420 if spec.get('crop') else 1400
 ass=["[Script Info]","PlayResX: 1080","PlayResY: 1920","WrapStyle: 2","",
 "[V4+ Styles]","Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
 "Style: Cap,MontXB,74,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,6,0,5,60,60,0,1",
@@ -58,7 +59,7 @@ for ci,ch in enumerate(chunks):
         for wj in ch:
             word=esc(toks[wj].upper())
             parts.append(("{\\c&H004B98F2&}"+word+"{\\c&H00FFFFFF&}") if wj==wi else word)
-        ass.append(f"Dialogue: 1,{ts(s)},{ts(e)},Cap,,0,0,0,,{{\\pos(540,1400)}}"+' '.join(parts))
+        ass.append(f"Dialogue: 1,{ts(s)},{ts(e)},Cap,,0,0,0,,{{\\pos(540,{CAPY})}}"+' '.join(parts))
 open('/tmp/w/cur.ass','w').write('\n'.join(ass))
 # ffmpeg
 n=len(spec['parts']);fc=[];ins=[]
@@ -70,9 +71,9 @@ for i in range(n):
     fc.append(v+f"[v{i}]")
     fc.append(f"[{i}:a]asetpts=N/SR/TB,aresample=48000[a{i}]")
 fc.append(''.join(f"[v{i}][a{i}]" for i in range(n))+f"concat=n={n}:v=1:a=1[cv][ca]")
-scale="scale=1080:1920:flags=lanczos" if not crop else "scale=1080:-2:flags=lanczos,crop=1080:min(ih\\,1920),pad=1080:1920:(ow-iw)/2:(oh-ih)/2:0xF6F0E8"
+scale="scale=1080:1920:flags=lanczos" if not crop else "scale=-2:1300:flags=lanczos,crop=1080:1300,pad=1080:1920:0:300:0xF5EFE8"
 fc.append(f"[cv]{scale},setsar=1,drawbox=x=0:y=0:w=1080:h=300:color=0xF5EFE8:t=fill,subtitles=/tmp/w/cur.ass:fontsdir=/tmp/w/fonts,format=yuv420p[v]")
 fc.append("[ca]afade=t=in:st=0:d=0.3,afade=t=out:st=%.2f:d=0.25,asetpts=N/SR/TB[a]"%(dur-0.25))
-cmd=['ffmpeg','-v','error','-y']+ins+['-filter_complex',';'.join(fc),'-map','[v]','-map','[a]','-c:v','libx264','-preset','veryfast','-crf','20','-profile:v','high','-level','4.0','-bf','0','-g','30','-keyint_min','30','-sc_threshold','0','-c:a','aac','-b:a','192k','-ar','48000','-ac','2','-movflags','+faststart',out]
+cmd=['ffmpeg','-v','error','-y']+ins+['-filter_complex',';'.join(fc),'-map','[v]','-map','[a]','-c:v','libx264','-preset','veryfast','-crf','23','-profile:v','high','-level','4.0','-bf','0','-g','30','-keyint_min','30','-sc_threshold','0','-c:a','aac','-b:a','192k','-ar','48000','-ac','2','-movflags','+faststart',out]
 subprocess.run(cmd,check=True)
 print('ok',out,round(dur,1))
