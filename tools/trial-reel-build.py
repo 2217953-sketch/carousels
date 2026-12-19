@@ -1,7 +1,7 @@
 # usage: build.py spec.json out.mp4
 import json,sys,re,subprocess,difflib
 spec=json.load(open(sys.argv[1])); out=sys.argv[2]
-SRC='/mnt/user-data/uploads/відео 2/'+spec['src']+'.mp4'
+SRC=spec.get('path') or '/mnt/user-data/uploads/відео 2/'+spec['src']+'.mp4'
 tr=json.load(open('/tmp/w/tr/'+spec['src']+'.json'))
 W=[w for s in tr['segments'] for w in s.get('words',[])]
 norm=lambda t: re.sub(r"[^\w]","",t.lower().replace('ʼ','').replace("'",''))
