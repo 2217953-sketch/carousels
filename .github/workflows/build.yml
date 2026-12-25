@@ -40,6 +40,8 @@ jobs:
           curl -sSfL "$base/montserrat/Montserrat-Italic%5Bwght%5D.ttf" -o fonts/Montserrat-Italic.ttf
           curl -sSfL "$base/ebgaramond/EBGaramond%5Bwght%5D.ttf" -o fonts/EBGaramond.ttf
           curl -sSfL "$base/ebgaramond/EBGaramond-Italic%5Bwght%5D.ttf" -o fonts/EBGaramond-Italic.ttf
+          curl -sSfL "$base/unbounded/Unbounded%5Bwght%5D.ttf" -o fonts/Unbounded.ttf
+          curl -sSfL "$base/inter/Inter%5Bopsz,wght%5D.ttf" -o fonts/Inter.ttf
           curl -sSfL "$base/opensans/OpenSans%5Bwdth,wght%5D.ttf" -o fonts/OpenSans.ttf
 
       - name: Render slides

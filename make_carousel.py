@@ -21,9 +21,10 @@
   q_text  {"text"}  – текст по центру, **жирне**, порожній рядок = абзац
   q_list  {"heading": "Для роздумів", "items": [...]}
   q_final {"text"}  – як q_text, без іконки свайпу
+«Текстові картки» (як «Грифботи» 14.12): t_card – поля описані біля функції s_t_card.
 Шляхи до фото — від кореня репозиторію (CAROUSEL_BASE).
 """
-import json, math, os, sys
+import json, math, os, re, sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageFilter
 
@@ -768,7 +769,117 @@ def s_q_final(s, base, i, n):
     return s_q_text(s, base, i, n)
 
 
-RENDER = {"q_cover": s_q_cover, "q_text": s_q_text, "q_list": s_q_list, "q_final": s_q_final,
+# ─────────── СТИЛЬ «ТЕКСТОВІ КАРТКИ» (за каруселлю «Грифботи» 14.12.2026) ───────────
+# Один тип `t_card`; усі поля, крім heading, необов'язкові:
+#   {"dark": true, "label": "РУБРИКА", "bubble": {"name": "Клієнтка", "text": "…"}, "heading": "…",
+#    "body": "абзаци через порожній рядок", "cards": ["…"], "numbered": true,
+#    "box": "панчлайн унизу", "cta": {"text": "…", "after": "…"}, "source": "…", "footer": true}
+T = {"cream": (244, 242, 237), "navy": (31, 37, 66), "ochre": (232, 178, 106), "brown": (160, 96, 26),
+     "white": (255, 255, 255), "grey": (110, 114, 135)}
+T_X, T_W = 96, W - 192
+
+
+def t_wrap(d, text, f, max_w):
+    """Як wrap, але короткі слова (з, і, у, на…) не лишаються в кінці рядка."""
+    lines, cur = [], ""
+    for unit in re.findall(r"(?:\w{1,2} )*\S+", text):
+        t = (cur + " " + unit).strip()
+        if cur and tw(d, t, f) > max_w:
+            lines.append(cur)
+            t = unit
+        cur = t
+    return lines + [cur]
+
+
+def t_panel(d, text, y, fill, color, path, size, weight, lh, pad=44, number=None, radius=26):
+    """Заокруглена плашка на всю ширину з текстом; d=None лише міряє. Повертає висоту."""
+    f = font(path, size, weight)
+    left = pad + (62 if number else 0)
+    probe = d or ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    lines = t_wrap(probe, text, f, T_W - left - pad)
+    asc, desc = f.getmetrics()
+    step = size * lh
+    h = int(step * (len(lines) - 1) + asc + desc + pad * 1.5)
+    if d:
+        d.rounded_rectangle([T_X, y, T_X + T_W, y + h], radius, fill=fill)
+        block(d, T_X + left, y + pad * 0.75, lines, f, size, color, lh)
+        if number:
+            fn = font(_pick("Unbounded.ttf"), 34, 700)
+            d.text((T_X + pad, y + h / 2), str(number), font=fn, fill=T["brown"], anchor="lm")
+    return h
+
+
+def s_t_card(s, base, i, n):
+    dark = s.get("dark", False)
+    ink = T["cream"] if dark else T["navy"]
+    accent = T["ochre"] if dark else T["brown"]
+    img = Image.new("RGB", (W, H), T["navy"] if dark else T["cream"])
+    d = ImageDraw.Draw(img)
+    head, text = _pick("Unbounded.ttf"), _pick("Inter.ttf")
+
+    put(d, (T_X, 98), s.get("label", "").upper(), font(text, 27, 700), accent, tracking=2)
+    put(d, (T_X + T_W, 98), f"{i} / {n}", font(text, 27, 500), T["ochre"] if dark else T["grey"], anchor="r")
+
+    # низ: від краю слайда вгору
+    bottom = H - 100
+    if s.get("footer"):
+        d.line([(T_X, H - 170), (T_X + T_W, H - 170)], fill=(205, 203, 198), width=2)
+        put(d, (T_X, H - 138), "Лариса Рибик", font(text, 30, 600), ink)
+        put(d, (T_X + T_W, H - 138), "гортайте →", font(text, 30, 600), accent, anchor="r")
+        bottom = H - 210
+    if s.get("source"):
+        f = font(text, 23, 400)
+        lines = t_wrap(d, s["source"], f, T_W)
+        bottom -= len(lines) * 33
+        block(d, T_X, bottom, lines, f, 23, (178, 181, 198) if dark else T["grey"], 33 / 23)
+        bottom -= 40
+    if s.get("cta"):
+        c = s["cta"]
+        fc, fa = font(head, 38, 700), font(text, 31, 500)
+        lc, la = t_wrap(d, c["text"], fc, T_W - 88), t_wrap(d, c.get("after", ""), fa, T_W - 88) if c.get("after") else []
+        h = int(len(lc) * 52 + len(la) * 44 + 84 + (14 if la else 0))
+        bottom -= h
+        d.rounded_rectangle([T_X, bottom, T_X + T_W, bottom + h], 26, fill=T["ochre"])
+        y2 = block(d, T_X + 44, bottom + 38, lc, fc, 38, T["navy"], 52 / 38)
+        block(d, T_X + 44, y2 + 14, la, fa, 31, T["navy"], 44 / 31)
+        bottom -= 40
+    if s.get("box"):
+        args = ((T["ochre"], T["navy"]) if dark else (T["navy"], T["white"])) + (head, 36, 600, 1.42)
+        bottom -= t_panel(None, s["box"], 0, *args)
+        t_panel(d, s["box"], bottom, *args)
+        bottom -= 40
+
+    # верх: рубрика, репліка, заголовок, текст, картки
+    y = 185
+    if s.get("bubble"):
+        b = s["bubble"]
+        fn, ft = font(text, 28, 700), font(text, 38, 450)
+        lines = t_wrap(d, b["text"], ft, T_W - 200)
+        bw = max([tw(d, l, ft) for l in lines] + [tw(d, b["name"], fn)]) + 88
+        bh = 92 + len(lines) * 54
+        y = s.get("bubble_y", 250)
+        d.rounded_rectangle([T_X, y, T_X + bw, y + bh], 32, fill=T["white"], corners=(True, True, True, False))
+        put(d, (T_X + 44, y + 28), b["name"], fn, T["brown"])
+        block(d, T_X + 44, y + 68, lines, ft, 38, T["navy"], 54 / 38)
+        y += bh + 50
+    hs = s.get("size", 54)
+    fh = font(head, hs, 700)
+    y = block(d, T_X, y, t_wrap(d, s["heading"], fh, T_W), fh, hs, ink, 1.3) + 42
+    if s.get("body"):
+        bs = s.get("body_size", 39)
+        fb = font(text, bs, 420)
+        for para in s["body"].split("\n\n"):
+            y = block(d, T_X, y, t_wrap(d, para, fb, T_W), fb, bs, ink, 1.45) + bs * 0.75
+        y += 14
+    for k, c in enumerate(s.get("cards", []), 1):
+        y += t_panel(d, c, y, T["cream"] if dark else T["white"], T["navy"], text, 36, 500, 1.4, 42,
+                     k if s.get("numbered") else None) + 22
+    if y > bottom + 24:
+        sys.exit(f"Слайд {i}: текст не вміщується ({int(y - bottom)} px зайвих)")
+    return img
+
+
+RENDER = {"t_card": s_t_card, "q_cover": s_q_cover, "q_text": s_q_text, "q_list": s_q_list, "q_final": s_q_final,
 "f_cover": s_f_cover, "f_text": s_f_text, "m_cover": s_m_cover, "m_point": s_m_point, "m_final": s_m_final, "still": s_still, "cover": s_cover, "hook": s_hook, "content": s_content, "text": s_text,
           "list": s_list, "quote": s_quote, "final": s_final}
 
