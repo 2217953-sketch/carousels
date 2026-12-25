@@ -115,3 +115,7 @@ YouTube через Buffer: МАКСИМУМ 3 пости на день на ка
 ВІДЕО ДЛЯ BUFFER (з 13.12.2026, після скарг Лариси на «битий» звук/кадр на початку в IG/TT/YT): кожен рилс перед плануванням перекодовувати так:
 `ffmpeg -i in.mp4 -filter_complex "[0:v]fps=30,tpad=start_duration=1:start_mode=clone,format=yuv420p,setsar=1[v];[0:a]aresample=48000,adelay=1000:all=1[a]" -map "[v]" -map "[a]" -c:v libx264 -preset veryfast -crf 19 -profile:v high -level 4.0 -bf 0 -g 30 -keyint_min 30 -sc_threshold 0 -c:a aac -b:a 128k -ar 48000 -ac 2 -use_editlist 0 -movflags +faststart out.mp4`
 (+1 с нерухомого кадру й тиші на старті, без B-кадрів і edit list, аудіо 128k). 13.12 так перекодовано й замінено в Buffer усі 49 запланованих відео (37 файлів, `reels/na-perevirku-fix/`, коміт 93527ea).
+
+- 2026-12-26 (Сб) рілси-цитати «фраза з книги на фото» (Джеймс Холліс, «Міфологеми»; `tools/quote-reel.py`, `reels/tsytaty/`, коміт 69b6186; один файл на всі мережі, без кодового слова), час — Київ:
+  «психопатологія» 17:30 IG 6b2e53c71190b2fe848f6044, TT 6b2e53c820526577bb50adf2, YT 23.01 16:30 6b2e53c81190b2fe848f63dc
+  цитата Юнґа 19:30 IG 6b2e53c91190b2fe848f676a, TT 6b2e53c920526577bb50ae01, YT 23.01 19:30 6b2e53ca3b7750b7ea860920
