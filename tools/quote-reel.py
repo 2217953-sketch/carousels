@@ -38,6 +38,25 @@ REELS = {
             (0, None, [("«Той, хто падає", 76, 0), ("з даху чи стелі", 76, 0), ("християнського храму,", 76, 0)]),
             (2.6, None, [None, None, None, ("падає", 76, 1), ("всередину себе»", 100, 1)]),
         ]),
+    # версії для пробних рілсів: ті самі цитати, інше фото, початок, рух камери й музика
+    "psykhopatolohiia-proba": dict(
+        photo="larysa-46", scale=1.1, x=130, strip=(100, 120), zoom=(560, 1100), dur=12.0, y=270,
+        zoom_out=True, shift=2,
+        source=["Джеймс Холліс, «Міфологеми»"],
+        scenes=[
+            (0, 5.2, [("Жоден з нас", 88, 1), ("не може судити про те,", 66, 0),
+                      ("що вимотує і мучить", 66, 0), ("чужу душу.", 88, 1)]),
+            (5.2, None, [("Етимологічно слово", 52, 0), ("«психопатологія»", 92, 1), ("означає", 52, 0),
+                         ("«вираження", 80, 1), ("страждання душі»", 80, 1)]),
+        ]),
+    "vseredynu-sebe-proba": dict(
+        photo="larysa-32", scale=1.07, x=90, strip=(200, 330), zoom=(560, 1100), dur=8.5, y=225,
+        zoom_out=True, shift=2,
+        source=["Карл Ґустав Юнґ, з листа 1960 року", "Цит. за: Джеймс Холліс, «Міфологеми»"],
+        scenes=[
+            (0, None, [("«Той, хто падає", 70, 0), ("з даху чи стелі", 70, 0), ("християнського храму,", 70, 0),
+                       ("падає", 92, 1), ("всередину себе»", 100, 1)]),
+        ]),
 }
 
 
@@ -95,7 +114,8 @@ def frames(r, times):
     src = source_layer(r["source"], max(l[3] for l in layers) + 74)
     cx, cy = r["zoom"]
     for t in times:
-        k = 1 / (1 + 0.07 * t / r["dur"])
+        p = t / r["dur"]
+        k = 1 / (1 + 0.07 * (1 - p if r.get("zoom_out") else p))
         im = bg.transform((W, H), Image.AFFINE, (k, 0, cx * (1 - k), 0, k, cy * (1 - k)), Image.BICUBIC)
         for s, e, lay, _ in layers + [(0, None, src, 0)]:
             a = 1.0 if s == 0 else ease((t - s) / FADE)  # перший кадр одразу з текстом: він і є обкладинкою
@@ -106,7 +126,7 @@ def frames(r, times):
         yield im
 
 
-def music(dur, path):
+def music(dur, path, shift=0):
     n = int(dur * SR)
     mix = np.zeros(n + SR * 6)
     hz = lambda m: 440 * 2 ** ((m - 69) / 12)
@@ -119,7 +139,7 @@ def music(dur, path):
     chords = [(45, 52, 60, 64, 71), (41, 53, 57, 64, 69), (48, 55, 60, 64, 67), (43, 50, 59, 62, 69)]
     bar, k = 4.4, 0
     while k * bar < dur:
-        ch = chords[k % 4]
+        ch = chords[(k + shift) % 4]
         t = np.arange(int((bar + 2) * SR)) / SR
         env = np.minimum(t / 1.6, 1) * np.clip((bar + 2 - t) / 2, 0, 1)
         for m in ch[1:4]:
@@ -165,7 +185,7 @@ def main():
         sheet.save(outdir / f"{name}-kadry.jpg", quality=90)
         return
     wav = outdir / f"{name}.wav"
-    music(r["dur"], wav)
+    music(r["dur"], wav, r.get("shift", 0))
     p = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
          "-i", "-", "-i", str(wav), "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000",
