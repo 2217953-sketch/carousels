@@ -50,7 +50,7 @@ REELS = {
                          ("«вираження", 80, 1), ("страждання душі»", 80, 1)]),
         ]),
     "vseredynu-sebe-proba": dict(
-        photo="larysa-32", scale=1.07, x=90, strip=(200, 330), zoom=(560, 1100), dur=8.5, y=225,
+        photo="larysa-118", scale=1.2, x=190, strip=(350, 555), zoom=(560, 1100), dur=8.5, y=225,
         zoom_out=True, shift=2,
         source=["Карл Ґустав Юнґ, з листа 1960 року", "Цит. за: Джеймс Холліс, «Міфологеми»"],
         scenes=[
