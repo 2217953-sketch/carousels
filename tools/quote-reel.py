@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 FONTS = Path(os.environ.get("QUOTE_FONTS", "/tmp/w"))
 W, H, FPS, SR = 1080, 1920, 30, 48000
 INK, ACC = (84, 32, 18), (168, 62, 24)
+LIGHT, LIGHT_ACC = (255, 255, 255), (255, 214, 150)  # на темному тлі відео
+SHADE = 0.62  # яскравість відео під світлим текстом
 FADE = 0.6
 
 # рядок: (текст, розмір, акцент?);  сцена: (початок, кінець, рядки);  кінець None = до кінця відео
@@ -49,6 +51,30 @@ REELS = {
             (5.2, None, [("Етимологічно слово", 52, 0), ("«психопатологія»", 92, 1), ("означає", 52, 0),
                          ("«вираження", 80, 1), ("страждання душі»", 80, 1)]),
         ]),
+    # власні цитати Лариси з ефірів (слова звірено зі звуком); тло може бути і її відео
+    "bilshe-nizh-vdova": dict(
+        photo="larysa-23", scale=1.15, x=100, strip=(300, 600), zoom=(560, 1150), dur=9.0, y=230,
+        source=["Лариса Рибик, з прямого ефіру"],
+        scenes=[
+            (0, None, [("Я більше,", 74, 0), ("ніж дружина.", 74, 0)]),
+            (1.8, None, [None, None, ("Я більше,", 74, 0), ("ніж вдова.", 100, 1)]),
+            (3.8, None, [None] * 4 + [("", 38, 0), ("Я більше, ніж донька.", 74, 0)]),
+        ]),
+    "shliakh-poruch": dict(
+        video="9320-lisova-doroha", dur=13.0, y=330, light=True, shift=1,
+        source=["Лариса Рибик, з прямого ефіру"],
+        scenes=[
+            (0, 6.0, [("Я не можу змінити", 82, 0), ("цю темряву.", 104, 1), ("Я не можу", 82, 0),
+                      ("відмінити втрату.", 104, 1)]),
+            (6.0, None, [("Але я ось цей шлях", 82, 0), ("можу пройти", 82, 0), ("поруч з тобою.", 112, 1)]),
+        ]),
+    "svit-bez-mamy": dict(
+        video="9319-pole-v-inei", dur=9.0, y=900, light=True, shift=2,
+        source=["Лариса Рибик, з прямого ефіру"],
+        scenes=[
+            (0, None, [("Як світ", 84, 0), ("може існувати,", 84, 0), ("коли немає мами?", 104, 1)]),
+            (3.6, None, [None] * 4 + [("А як жити", 76, 0), ("без неї далі?", 76, 0)]),
+        ]),
     "vseredynu-sebe-proba": dict(
         photo="larysa-118", scale=1.2, x=190, strip=(350, 555), zoom=(560, 1100), dur=8.5, y=225,
         zoom_out=True, shift=2,
@@ -76,8 +102,26 @@ def background(r):
     return out
 
 
-def text_layer(lines, y):
-    lay = Image.new("RGBA", (W, H), INK + (0,))
+def video_frames(r, times):
+    """Кадри відео assets/reels-bg/<video>.mp4 (1080x1920, 30 к/с), притемнені під текст."""
+    p = subprocess.Popen(
+        ["ffmpeg", "-v", "error", "-i", str(ROOT / f"assets/reels-bg/{r['video']}.mp4"), "-t", str(r["dur"]),
+         "-vf", f"fps={FPS},scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+    times, n = iter(times), 0
+    dark = [round(v * SHADE) for v in range(256)] * 3
+    try:
+        for t in times:
+            while n <= round(t * FPS):
+                buf = p.stdout.read(W * H * 3)
+                assert len(buf) == W * H * 3, "відео коротше за рілс"
+                n += 1
+            yield Image.frombytes("RGB", (W, H), buf).point(dark)
+    finally:
+        p.kill()
+
+
+def text_layer(lines, y, ink=INK, accent=ACC):
+    lay = Image.new("RGBA", (W, H), ink + (0,))
     d = ImageDraw.Draw(lay)
     for i, ln in enumerate(lines):
         if ln is None:
@@ -87,15 +131,15 @@ def text_layer(lines, y):
         f = font("P.ttf", size, 700 if acc else 500)
         assert d.textlength(t, font=f) < W - 110, t
         y += round(size * 1.32)
-        d.text((W / 2, y), t, font=f, fill=(ACC if acc else INK) + (255,), anchor="ms")
+        d.text((W / 2, y), t, font=f, fill=(accent if acc else ink) + (255,), anchor="ms")
     return lay, y
 
 
-def source_layer(lines, y):
-    lay = Image.new("RGBA", (W, H), INK + (0,))
+def source_layer(lines, y, ink=INK):
+    lay = Image.new("RGBA", (W, H), ink + (0,))
     d = ImageDraw.Draw(lay)
     for i, t in enumerate(lines):
-        d.text((W / 2, y + i * 42), t, font=font("M.ttf", 30, 600), fill=INK + (255,), anchor="ms")
+        d.text((W / 2, y + i * 42), t, font=font("M.ttf", 30, 600), fill=ink + (255,), anchor="ms")
     return lay
 
 
@@ -104,19 +148,25 @@ def ease(t):
     return t * t * (3 - 2 * t)
 
 
-def frames(r, times):
+def photo_frames(r, times):
     bg = background(r)
-    layers = []
-    for s, e, lines in r["scenes"]:
-        lay, bottom = text_layer(lines, r["y"])
-        layers.append((s, e, lay, bottom))
-    # джерело стоїть під найнижчим текстом і не рухається
-    src = source_layer(r["source"], max(l[3] for l in layers) + 74)
     cx, cy = r["zoom"]
     for t in times:
         p = t / r["dur"]
         k = 1 / (1 + 0.07 * (1 - p if r.get("zoom_out") else p))
-        im = bg.transform((W, H), Image.AFFINE, (k, 0, cx * (1 - k), 0, k, cy * (1 - k)), Image.BICUBIC)
+        yield bg.transform((W, H), Image.AFFINE, (k, 0, cx * (1 - k), 0, k, cy * (1 - k)), Image.BICUBIC)
+
+
+def frames(r, times):
+    times = list(times)
+    colors = (LIGHT, LIGHT_ACC) if r.get("light") else (INK, ACC)
+    layers = []
+    for s, e, lines in r["scenes"]:
+        lay, bottom = text_layer(lines, r["y"], *colors)
+        layers.append((s, e, lay, bottom))
+    # джерело стоїть під найнижчим текстом і не рухається
+    src = source_layer(r["source"], max(l[3] for l in layers) + 74, colors[0])
+    for t, im in zip(times, (video_frames if "video" in r else photo_frames)(r, times)):
         for s, e, lay, _ in layers + [(0, None, src, 0)]:
             a = 1.0 if s == 0 else ease((t - s) / FADE)  # перший кадр одразу з текстом: він і є обкладинкою
             if e is not None:
@@ -177,7 +227,7 @@ def main():
     outdir.mkdir(parents=True, exist_ok=True)
     r = REELS[name]
     if "--stills" in sys.argv:
-        ts = [0] + [s + 1.5 for s, _, _ in r["scenes"][1:]]
+        ts = [0.0] + [s + 1.5 for s, _, _ in r["scenes"][1:]]
         ims = list(frames(r, ts))
         sheet = Image.new("RGB", (540 * len(ims), 960))
         for i, im in enumerate(ims):
