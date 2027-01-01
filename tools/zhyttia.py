@@ -16,6 +16,7 @@ spec = importlib.util.spec_from_file_location("q", ROOT / "tools/quote-reel.py")
 q = importlib.util.module_from_spec(spec); spec.loader.exec_module(q)
 W, FPS = 1080, 30
 NAVY, ACC = (30, 40, 66), (186, 82, 14)
+TEST = dict(cta=("Напишіть у коментарях ", "РЕСУРС"), cta_alt=("Тест безкоштовний, ", "5 хвилин"))  # вхід через тест на сайті
 CTA_IG, CTA_ALT = ("Напишіть у коментарях ", "ЖИТТЯ"), ("Старт ", "14 січня 2027")
 
 ITEMS = {
@@ -35,6 +36,10 @@ ITEMS = {
         (0, 6.0, [("«Почну", 84, 0), ("з понеділка».", 84, 0)]),
         (2.0, 6.0, [None, None, ("Скільки їх уже", 84, 1), ("було?", 84, 1)]),
         (6.0, None, [("Чому ми відкладаємо", 70, 0), ("і як почати?", 70, 0), ("Говоримо про це", 70, 1), ("цього року.", 70, 1)])]),
+    "t1-test-resurs": dict(TEST, photo="larysa-209", scale=1.0, x=10, strip=(150, 510), dur=12.0, shift=2, scenes=[
+        (0, 5.6, [("Зробили велику", 84, 0), ("справу.", 84, 0)]),
+        (1.8, 5.6, [None, None, ("А думаєте про те,", 80, 1), ("чого не встигли?", 80, 1)]),
+        (5.6, None, [("Скільки у вас ресурсу", 72, 0), ("на позитивне", 84, 1), ("мислення?", 84, 1), ("Тест: 20 тверджень", 58, 0)])]),
     # картинки 1080x1350
     "k1-do-sebe": dict(photo="larysa-45", scale=0.95, x=30, strip=(40, 40), h=1350, scenes=[
         (0, None, [("До подруги", 88, 0), ("ми добрі.", 88, 0), ("А до себе?", 104, 1)])]),
@@ -44,6 +49,8 @@ ITEMS = {
         (0, None, [("Подаруйте собі", 84, 0), ("рік розмов", 84, 0), ("про життя", 104, 1), ("", 14, 0), ("99 € до 13 січня включно", 52, 0)])]),
     "k4-ostannii-den": dict(photo="larysa-146", scale=1.45, x=420, top=205, strip=(80, 130), h=1350, scenes=[
         (0, None, [("Сьогодні", 88, 0), ("останній день,", 88, 0), ("коли рік коштує", 72, 0), ("99 €", 120, 1)])]),
+    "t2-test-pokhvala": dict(TEST, photo="larysa-120", scale=1.5, x=430, top=130, strip=(300, 360), h=1350, scenes=[
+        (0, None, [("Коли ви востаннє", 84, 0), ("похвалили себе?", 88, 1), ("", 14, 0), ("Тест на 5 хвилин: скільки у вас", 46, 0), ("ресурсу на позитивне мислення", 46, 0)])]),
 }
 
 
@@ -104,10 +111,11 @@ def render(r, times, cta):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    cta = CTA_ALT if "--inshi" in sys.argv else CTA_IG
+    inshi = "--inshi" in sys.argv
     out = Path(args[1]); out.mkdir(parents=True, exist_ok=True)
     for name in ITEMS if args[0] == "all" else [args[0]]:
-        r = ITEMS[name]; suf = "-inshi" if "--inshi" in sys.argv else ""
+        r = ITEMS[name]; suf = "-inshi" if inshi else ""
+        cta = r.get("cta_alt", CTA_ALT) if inshi else r.get("cta", CTA_IG)
         if "h" in r:
             next(render(r, [0], cta)).save(out / f"{name}{suf}.jpg", quality=93); continue
         if "--stills" in sys.argv:
