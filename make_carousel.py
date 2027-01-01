@@ -872,7 +872,7 @@ def s_t_card(s, base, i, n):
             y = block(d, T_X, y, t_wrap(d, para, fb, T_W), fb, bs, ink, 1.45) + bs * 0.75
         y += 14
     for k, c in enumerate(s.get("cards", []), 1):
-        y += t_panel(d, c, y, T["cream"] if dark else T["white"], T["navy"], text, 36, 500, 1.4, 42,
+        y += t_panel(d, c, y, T["cream"] if dark else T["white"], T["navy"], text, 36, 500, 1.4, s.get("card_pad", 42),
                      k if s.get("numbered") else None) + 22
     if y > bottom + 24:
         sys.exit(f"Слайд {i}: текст не вміщується ({int(y - bottom)} px зайвих)")
