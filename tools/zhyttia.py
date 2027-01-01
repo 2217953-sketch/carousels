@@ -31,6 +31,10 @@ ITEMS = {
     "r3-zaproshennia": dict(photo="larysa-215", scale=1.0, x=70, strip=(250, 800), dur=12.0, shift=2, scenes=[
         (0, 5.6, [("Цього року", 84, 0), ("я запрошую вас", 84, 0), ("говорити", 84, 0), ("про життя.", 104, 1)]),
         (5.6, None, [("45 тем за рік,", 80, 0), ("щочетверга.", 80, 0), ("Весь рік 99 €", 88, 1), ("до 13 січня включно", 58, 0)])]),
+    "r4-ponedilok": dict(photo="larysa-51", scale=1.1, x=100, strip=(60, 160), dur=12.0, shift=0, scenes=[
+        (0, 6.0, [("«Почну", 84, 0), ("з понеділка».", 84, 0)]),
+        (2.0, 6.0, [None, None, ("Скільки їх уже", 84, 1), ("було?", 84, 1)]),
+        (6.0, None, [("Чому ми відкладаємо", 70, 0), ("і як почати?", 70, 0), ("Говоримо про це", 70, 1), ("цього року.", 70, 1)])]),
     # картинки 1080x1350
     "k1-do-sebe": dict(photo="larysa-45", scale=0.95, x=30, strip=(40, 40), h=1350, scenes=[
         (0, None, [("До подруги", 88, 0), ("ми добрі.", 88, 0), ("А до себе?", 104, 1)])]),
@@ -38,12 +42,15 @@ ITEMS = {
         (0, None, [("Знаю, як краще.", 84, 0), ("Роблю, як завжди.", 84, 1), ("Знайомо?", 84, 0)])]),
     "k3-rik": dict(photo="larysa-90", scale=0.92, x=10, strip=(120, 330), h=1350, scenes=[
         (0, None, [("Подаруйте собі", 84, 0), ("рік розмов", 84, 0), ("про життя", 104, 1), ("", 14, 0), ("99 € до 13 січня включно", 52, 0)])]),
+    "k4-ostannii-den": dict(photo="larysa-146", scale=1.45, x=420, top=205, strip=(80, 130), h=1350, scenes=[
+        (0, None, [("Сьогодні", 88, 0), ("останній день,", 88, 0), ("коли рік коштує", 72, 0), ("99 €", 120, 1)])]),
 }
 
 
 def background(r, H):
     im = Image.open(ROOT / f"photos/lib/{r['photo']}.jpg").convert("RGB")
     im = im.resize((round(im.width * r["scale"]), round(im.height * r["scale"])), Image.LANCZOS)
+    im = im.crop((0, r.get("top", 0), im.width, im.height))
     a, b = r["strip"]
     assert im.height - a + b >= H and r["x"] + W <= im.width, (im.size, r["x"])
     out = Image.new("RGB", (W, H))
