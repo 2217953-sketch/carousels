@@ -5,6 +5,7 @@
 --stills: лише кадри для перевірки; --inshi: версія для TikTok/YouTube (без кодового слова).
 Шрифти: QUOTE_FONTS (типово /tmp/w): P.ttf = Playfair Display, M.ttf = Montserrat.
 Фото: scale, x (зсув обрізки), strip=(a, b): верхні a px стіни розтягуємо до b px під текст.
+Або fade=(y, h): для фото з інтер'єром, фото починається з y і проступає за h px; dir = підпапка photos/.
 Сцена: (початок, кінець, [(текст, розмір, акцент?)]); None = порожній рядок тієї ж висоти.
 """
 import importlib.util, subprocess, sys
@@ -15,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location("q", ROOT / "tools/quote-reel.py")
 q = importlib.util.module_from_spec(spec); spec.loader.exec_module(q)
 W, FPS = 1080, 30
-NAVY, ACC = (30, 40, 66), (186, 82, 14)
+NAVY, ACC, WALL = (30, 40, 66), (186, 82, 14), (232, 222, 211)
 TEST = dict(cta=("Напишіть у коментарях ", "РЕСУРС", "і я надішлю тест"), cta_alt=("Тест безкоштовний, ", "5 хвилин"))  # вхід через тест на сайті
 CTA_IG, CTA_ALT = ("Напишіть у коментарях ", "ЖИТТЯ", "і я надішлю програму"), ("Старт ", "14 січня 2027")
 
@@ -24,7 +25,7 @@ ITEMS = {
     "r1-kharakter": dict(photo="larysa-49", scale=1.1, x=80, strip=(60, 160), dur=10.0, shift=2, scenes=[
         (0, 5.0, [("«Такий у мене", 84, 0), ("характер».", 84, 0), ("А його можна", 84, 1), ("змінити?", 84, 1)]),
         (5.0, None, [("Подивимось, що", 74, 0), ("про це знає наука.", 74, 0), ("21 січня", 96, 1), ("вебінар о 15:00, онлайн", 60, 0)])]),
-    "r2-ta-sama-sytuatsiia": dict(photo="larysa-206", scale=1.1, x=110, strip=(150, 400), dur=12.0, shift=0, scenes=[
+    "r2-ta-sama-sytuatsiia": dict(dir="lib-2026", photo="DSC09292", scale=0.84, x=5, top=90, fade=(760, 260), dur=12.0, shift=0, scenes=[
         (0, 6.4, [("Чому в одній і тій", 78, 0), ("самій ситуації", 78, 0)]),
         (1.4, 6.4, [None, None, ("один сміється,", 84, 1)]),
         (2.6, 6.4, [None, None, None, ("а другий не спить", 78, 0), ("ночами?", 78, 0)]),
@@ -32,7 +33,7 @@ ITEMS = {
     "r3-zaproshennia": dict(photo="larysa-23", scale=1.25, x=190, strip=(200, 430), dur=12.0, shift=2, scenes=[
         (0, 5.6, [("Цього року", 84, 0), ("я запрошую вас", 84, 0), ("говорити", 84, 0), ("про життя.", 104, 1)]),
         (5.6, None, [("45 тем за рік,", 80, 0), ("щочетверга.", 80, 0), ("Весь рік 99 €", 88, 1), ("до 13 січня включно", 58, 0)])]),
-    "r4-ponedilok": dict(photo="larysa-51", scale=1.1, x=100, strip=(60, 160), dur=12.0, shift=0, scenes=[
+    "r4-ponedilok": dict(dir="lib-2026", photo="DSC_1160", scale=0.68, x=4, top=60, fade=(790, 4), dur=12.0, shift=0, scenes=[
         (0, 6.0, [("«Почну", 84, 0), ("з понеділка».", 84, 0)]),
         (2.0, 6.0, [None, None, ("Чому ми знову", 84, 1), ("відкладаємо?", 84, 1)]),
         (6.0, None, [("Як нарешті почати?", 78, 1), ("Це одна з 45 тем", 70, 0), ("«Психології життя»", 70, 0), ("щочетверга, онлайн", 56, 0)])]),
@@ -55,9 +56,18 @@ ITEMS = {
 
 
 def background(r, H):
-    im = Image.open(ROOT / f"photos/lib/{r['photo']}.jpg").convert("RGB")
+    im = Image.open(ROOT / f"photos/{r.get('dir', 'lib')}/{r['photo']}.jpg").convert("RGB")
     im = im.resize((round(im.width * r["scale"]), round(im.height * r["scale"])), Image.LANCZOS)
     im = im.crop((0, r.get("top", 0), im.width, im.height))
+    if "fade" in r:  # фото з інтер'єром: зверху світле тло серії, фото плавно проступає нижче
+        y, h = r["fade"]
+        out = Image.new("RGB", (W, H), WALL)
+        mask = Image.new("L", (1, H), 0)
+        for j in range(H): mask.putpixel((0, j), round(255 * q.ease((j - y) / h)))
+        ph = Image.new("RGB", (W, H), WALL); ph.paste(im.crop((r["x"], 0, r["x"] + W, H - y)), (0, y))
+        assert im.height >= H - y and r["x"] + W <= im.width, im.size
+        out.paste(ph, (0, 0), mask.resize((W, H)))
+        return out
     a, b = r["strip"]
     assert im.height - a + b >= H and r["x"] + W <= im.width, (im.size, r["x"])
     out = Image.new("RGB", (W, H))
